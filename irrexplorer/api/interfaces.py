@@ -78,18 +78,22 @@ class PrefixSummary:
     category_overall: Optional[MessageCategory] = None
     # category_overall converted into a number for sorting
     goodness_overall: Optional[int] = 0
-    # Numerical IP plus prefix length. Used as sorting key in the frontend.
+    # IP version, numerical IP and prefix length. Used as sorting key in the frontend.
     prefix_sort_key_ip_prefix: Optional[str] = None
     # (128 - prefix length) plus numerical IP. Used as sorting key in the frontend.
     prefix_sort_key_reverse_networklen_ip: Optional[str] = None
+    # Number of less specific prefixes in the same list that contain this one
+    indent_level: int = 0
 
     def finalise_status(self):
         """
         Set a few properties that depend on others.
         Should be called before returning to the user.
         """
-        self.prefix_sort_key_ip_prefix = f"{self.prefix.network_address._ip}/{self.prefix.prefixlen}"
-        self.prefix_sort_key_reverse_networklen_ip = f"{128 - self.prefix.prefixlen}-{self.prefix.network_address._ip}"
+        # The frontend compares these as strings, so they are zero-padded
+        ip_int = int(self.prefix.network_address)
+        self.prefix_sort_key_ip_prefix = f"{self.prefix.version}-{ip_int:039d}/{self.prefix.prefixlen:03d}"
+        self.prefix_sort_key_reverse_networklen_ip = f"{128 - self.prefix.prefixlen:03d}-{ip_int:039d}"
         if not self.messages:
             self.add_message(MessageType.EVERYTHING_GOOD)
 
