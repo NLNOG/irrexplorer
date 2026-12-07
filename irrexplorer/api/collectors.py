@@ -19,6 +19,7 @@ from irrexplorer.backends.bgp import BGPQuery
 from irrexplorer.backends.irrd import IRRDQuery
 from irrexplorer.backends.rirstats import RIRStatsQuery
 from irrexplorer.settings import (
+    ARDC_SPACE,
     MINIMUM_PREFIX_SIZE,
     SET_COUNT_LIMIT,
     SET_PATH_LIMIT,
@@ -160,6 +161,11 @@ class PrefixCollector:
         Find the responsible RIR/NIR for a prefix, from self.rirstats previously
         gathered by _collect(), and prefer NIR over RIR.
         """
+        for ardc_prefix in ARDC_SPACE:
+            if ardc_prefix.overlaps(prefix):
+                # A less specific prefix is only partly ARDC space, and has no single RIR
+                return RIR.ARDC if prefix.prefixlen >= ardc_prefix.prefixlen else None
+
         relevant_rirstat = None
 
         for rirstat in self.rirstats:

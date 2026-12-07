@@ -125,6 +125,26 @@ def test_report_no_origin_no_roa():
     ]
 
 
+def test_report_ardc():
+    summary = PrefixSummary(
+        prefix=ip_network("44.31.0.0/24"),
+        rir=RIR.ARDC,
+        bgp_origins={64500},
+        irr_routes={
+            "RADB": [
+                PrefixIRRDetail(
+                    rpsl_pk="44.31.0.0/24AS64500",
+                    asn=64500,
+                    rpki_status=RPKIStatus.not_found,
+                    rpsl_text="rpsl object text",
+                )
+            ],
+        },
+    )
+    enrich_prefix_summaries_with_report([summary])
+    assert [message.key for message in summary.messages] == ["everything_good"]
+
+
 def test_report_rpki_invalid():
     summary = PrefixSummary(
         prefix=ip_network("2001:db8::/48"),
