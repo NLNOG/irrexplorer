@@ -12,20 +12,22 @@ export function findIrrSourceColumns(prefixesData) {
     return _.uniq(irrSources).sort();
 }
 
+// The backend does not query prefixes shorter than these, see
+// MINIMUM_PREFIX_SIZE in settings.py
+const minimumPrefixLength = {4: 9, 6: 29};
+
 export function findLeastSpecific(queryPrefix, prefixesData) {
-    // The prefix query page first renders directly overlapping prefixes,
-    // but if applicable, then also renders all overlaps of the least specific
-    // overlapping prefix found. This method detects finds the least specific
-    // prefix from the API results, and if it is shorter than the query,
-    // calls a callback.
-    if (!prefixesData.length)
-        return
+    // The prefix query page also shows all overlaps of the least specific
+    // overlapping prefix, if it is shorter than the query. This returns that
+    // prefix, or null, skipping prefixes the backend will not query.
     const queryPrefixLength = parseInt(queryPrefix.split('/')[1], 10);
     const allPrefixes = prefixesData.map(({prefix}) => {
         const [ip, len] = prefix.split('/')
         return {ip, len: parseInt(len, 10)};
-    });
-    allPrefixes.sort((a, b) => a.len > b.len);
+    }).filter(({ip, len}) => len >= minimumPrefixLength[ip.includes(':') ? 6 : 4]);
+    if (!allPrefixes.length)
+        return null;
+    allPrefixes.sort((a, b) => a.len - b.len);
     const leastSpecific = allPrefixes[0];
     if (!queryPrefixLength || leastSpecific.len < queryPrefixLength)
         return leastSpecific.ip + '/' + leastSpecific.len;
