@@ -9,6 +9,8 @@ from irrexplorer.state import RIR, DataSource, RouteInfo
 @pytest.mark.parametrize(
     "rirstats, prefix, expected",
     [
+        # Spans entries from different RIRs
+        ([("45.13.0.0/17", RIR.RIPENCC), ("45.13.128.0/17", RIR.ARIN)], "45.13.0.0/16", None),
         # ARDC space, even though ARIN lists it in its stats
         ([("44.0.0.0/8", RIR.ARIN)], "44.31.0.0/24", RIR.ARDC),
         # Partly ARDC space
