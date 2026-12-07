@@ -12,7 +12,7 @@ starlette = ">=0.41,<2.0"
 uvicorn = {extras = ["standard"], version = "^0.54"}
 databases = {extras = ["postgresql"], version = "^0.9"}
 alembic = ">=1.5"
-SQLAlchemy = ">=2.0,<2.1"  # 2.1 defaults to the psycopg 3 driver
+SQLAlchemy = ">=2.0,<2.2"  # 2.1 defaults to the psycopg 3 driver
 psycopg2-binary = ">=2.8.6"
 aiohttp = "^3.13"
 aggregate6 = ">=1.0.12"
