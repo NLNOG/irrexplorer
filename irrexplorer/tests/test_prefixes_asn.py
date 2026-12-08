@@ -65,8 +65,9 @@ async def test_asn_valid(client, httpserver):
         "directOrigin": [
             {
                 "prefix": "192.0.2.0/24",
-                "prefixSortKeyIpPrefix": "3221225984/24",
-                "prefixSortKeyReverseNetworklenIp": "104-3221225984",
+                "prefixSortKeyIpPrefix": "4-000000000000000000000000000003221225984/024",
+                "prefixSortKeyReverseNetworklenIp": "104-000000000000000000000000000003221225984",
+                "indentLevel": 0,
                 "goodnessOverall": 0,
                 "categoryOverall": "danger",
                 "bgpOrigins": [64500],
@@ -123,8 +124,9 @@ async def test_asn_valid(client, httpserver):
         "overlaps": [
             {
                 "prefix": "192.0.2.128/25",
-                "prefixSortKeyIpPrefix": "3221226112/25",
-                "prefixSortKeyReverseNetworklenIp": "103-3221226112",
+                "prefixSortKeyIpPrefix": "4-000000000000000000000000000003221226112/025",
+                "prefixSortKeyReverseNetworklenIp": "103-000000000000000000000000000003221226112",
+                "indentLevel": 0,
                 "goodnessOverall": 0,
                 "categoryOverall": "danger",
                 "bgpOrigins": [64501],
@@ -165,8 +167,9 @@ async def test_asn_no_irr_data(client, httpserver):
         "directOrigin": [
             {
                 "prefix": "192.0.2.0/24",
-                "prefixSortKeyIpPrefix": "3221225984/24",
-                "prefixSortKeyReverseNetworklenIp": "104-3221225984",
+                "prefixSortKeyIpPrefix": "4-000000000000000000000000000003221225984/024",
+                "prefixSortKeyReverseNetworklenIp": "104-000000000000000000000000000003221225984",
+                "indentLevel": 0,
                 "goodnessOverall": 0,
                 "categoryOverall": "danger",
                 "bgpOrigins": [64500],

@@ -11,7 +11,7 @@ import api from "../../services/api";
 
 
 class PrefixTable extends Component {
-    state = {sortedPrefixesData: [], irrSourceColumns: [], messageExplanations: {}}
+    state = {sortedPrefixesData: [], irrSourceColumns: [], showHierarchy: false, messageExplanations: {}}
 
     constructor(props) {
         super(props);
@@ -42,13 +42,14 @@ class PrefixTable extends Component {
         this.setState({
             sortedPrefixesData: sortPrefixesDataBy(this.props.prefixesData, defaultKey),
             irrSourceColumns: findIrrSourceColumns(this.props.prefixesData),
+            showHierarchy: defaultKey === 'prefix',
         });
 
     }
 
     handleSort = ({key, order}) => {
         const sortedPrefixesData = sortPrefixesDataBy(this.props.prefixesData, key, order);
-        this.setState({sortedPrefixesData});
+        this.setState({sortedPrefixesData, showHierarchy: key === 'prefix' && order === 'asc'});
     }
 
     handleIrrRouteSelect = (prefix, asn, sourceName, rpslText, rpkiStatus) => {
@@ -67,6 +68,7 @@ class PrefixTable extends Component {
             filterWarningError={this.props.filterWarningError}
             handleIrrRouteSelect={this.handleIrrRouteSelect}
             messageExplanations={this.state.messageExplanations}
+            showHierarchy={this.state.showHierarchy}
         />
     }
 

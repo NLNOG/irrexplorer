@@ -1,3 +1,4 @@
+from ipaddress import get_mixed_type_key
 from typing import List
 
 from irrexplorer.api.interfaces import PrefixSummary
@@ -53,3 +54,15 @@ def enrich_prefix_summaries_with_report(prefix_summaries: List[PrefixSummary]):
                 s.add_message(MessageType.SPECIAL_USE_OVERLAP, name=name, prefix=special_use_prefix)
 
         s.finalise_status()
+
+    set_indent_levels(prefix_summaries)
+
+
+def set_indent_levels(prefix_summaries: List[PrefixSummary]):
+    stack: List[PrefixSummary] = []
+    for s in sorted(prefix_summaries, key=lambda s: get_mixed_type_key(s.prefix)):
+        # In this order, any prefix on the stack that overlaps s contains it
+        while stack and not stack[-1].prefix.overlaps(s.prefix):
+            stack.pop()
+        s.indent_level = len(stack)
+        stack.append(s)

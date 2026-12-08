@@ -6,7 +6,7 @@ from irrexplorer.api.interfaces import (
     PrefixSummary,
     ReportMessage,
 )
-from irrexplorer.api.report import enrich_prefix_summaries_with_report
+from irrexplorer.api.report import enrich_prefix_summaries_with_report, set_indent_levels
 from irrexplorer.state import RIR, RPKIStatus
 
 
@@ -44,8 +44,8 @@ def test_report_good():
             text="Everything looks good",
         ),
     ]
-    assert summary.prefix_sort_key_ip_prefix == "42540766411282592856903984951653826560/48"
-    assert summary.prefix_sort_key_reverse_networklen_ip == "80-42540766411282592856903984951653826560"
+    assert summary.prefix_sort_key_ip_prefix == "6-042540766411282592856903984951653826560/048"
+    assert summary.prefix_sort_key_reverse_networklen_ip == "080-042540766411282592856903984951653826560"
 
 
 def test_report_no_origin():
@@ -328,3 +328,17 @@ def test_report_multiple_bgp_and_irr_origins():
             text="No route objects for some DFZ origins",
         ),
     ]
+
+
+def test_set_indent_levels():
+    prefixes = ["10.1.0.0/16", "2001:db8:1::/48", "10.0.0.0/8", "10.0.1.0/24", "10.0.0.0/16", "2001:db8::/32"]
+    summaries = [PrefixSummary(prefix=ip_network(prefix)) for prefix in prefixes]
+    set_indent_levels(summaries)
+    assert {str(s.prefix): s.indent_level for s in summaries} == {
+        "10.0.0.0/8": 0,
+        "10.0.0.0/16": 1,
+        "10.0.1.0/24": 2,
+        "10.1.0.0/16": 1,
+        "2001:db8::/32": 0,
+        "2001:db8:1::/48": 1,
+    }

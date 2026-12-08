@@ -68,7 +68,7 @@ class PrefixTableBody extends Component {
         // for this prefix, given a source.
         const routesForSource = irrRoutes[sourceName];
         if (!routesForSource) return <td key={sourceName}/>;
-        return <td key={sourceName}>{
+        return <td key={sourceName} className="font-monospace">{
             routesForSource.map(
                 ({asn, rpkiStatus, rpslText}, idx) => [
                     idx > 0 && ", ",
@@ -87,7 +87,7 @@ class PrefixTableBody extends Component {
 
     renderRpkiCells(prefix, rpkiRoutes, bgpOrigins) {
         const title = rpkiRoutes.length ? rpkiTooltip(prefix, rpkiRoutes, bgpOrigins) : undefined;
-        return <td key="rpkiRoutes" className="mono" title={title}>{rpkiRoutes.map(
+        return <td key="rpkiRoutes" className="font-monospace" title={title}>{rpkiRoutes.map(
             ({asn, rpkiMaxLength}, idx) => [
                 idx > 0 && ", ",
                 asn, " ",
@@ -103,10 +103,13 @@ class PrefixTableBody extends Component {
     }
 
     render() {
-        const {prefixesData, irrSourceColumns, reducedColour, filterWarningError, messageExplanations} = this.props;
+        const {prefixesData, irrSourceColumns, reducedColour, filterWarningError, messageExplanations, showHierarchy} = this.props;
         let tableData = prefixesData;
+        let indent = showHierarchy;
         if (filterWarningError) {
             tableData = tableData.filter(({categoryOverall}) => categoryOverall === "danger" || categoryOverall === "warning");
+            // Rows may be missing their less specific prefixes
+            indent = false;
         }
         if (!tableData.length) {
             return (
@@ -116,11 +119,16 @@ class PrefixTableBody extends Component {
         return (
             <tbody>
             {tableData.map((
-                {prefix, categoryOverall, rir, bgpOrigins, rpkiRoutes, irrRoutes, messages}) =>
+                {prefix, categoryOverall, rir, bgpOrigins, rpkiRoutes, irrRoutes, messages, indentLevel}) =>
                 <tr key={prefix} className={this.classNameForRow(categoryOverall)}>
-                    <td key="prefix"><Link to={`/prefix/${prefix}`} className="link-dark">{prefix}</Link></td>
+                    <td key="prefix" className="font-monospace nowrap">
+                        {indent && indentLevel > 0 &&
+                            <span className="text-body-secondary" aria-hidden="true"
+                                  style={{marginLeft: `${(Math.min(indentLevel, 8) - 1) * 2}ch`}}>└ </span>}
+                        <Link to={`/prefix/${prefix}`} className="link-dark">{prefix}</Link>
+                    </td>
                     <td key="rir" className="nowrap">{rir}</td>
-                    <td key="bgpOrigins"><a href={`https://lg.ring.nlnog.net/prefix?q=${prefix}&match=exact&peer=all`}
+                    <td key="bgpOrigins" className="font-monospace"><a href={`https://lg.ring.nlnog.net/prefix?q=${prefix}&match=exact&peer=all`}
                                             className="link-dark">{bgpOrigins.join(', ')}</a></td>
                     {this.renderRpkiCells(prefix, rpkiRoutes, bgpOrigins)}
                     {irrSourceColumns.map(
@@ -151,6 +159,7 @@ PrefixTableBody.propTypes = {
     filterWarningError: PropTypes.bool,
     handleIrrRouteSelect: PropTypes.func,
     messageExplanations: PropTypes.objectOf(PropTypes.string).isRequired,
+    showHierarchy: PropTypes.bool,
 };
 
 
