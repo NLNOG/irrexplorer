@@ -9,7 +9,7 @@ readme = 'README.md'
 [tool.poetry.dependencies]
 python = "^3.11"
 starlette = ">=0.41,<2.0"
-uvicorn = {extras = ["standard"], version = "^0.54"}
+uvicorn = {extras = ["standard"], version = ">=0.54,<0.56"}
 databases = {extras = ["postgresql"], version = "^0.9"}
 alembic = ">=1.5"
 SQLAlchemy = ">=2.0,<2.1"  # 2.1 defaults to the psycopg 3 driver
