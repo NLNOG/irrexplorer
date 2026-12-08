@@ -15,7 +15,7 @@ from irrexplorer.state import RIR, DataSource, RouteInfo
         ([("44.0.0.0/8", RIR.ARIN)], "44.31.0.0/24", RIR.ARDC),
         # Partly ARDC space
         ([("44.0.0.0/8", RIR.ARIN)], "44.0.0.0/8", None),
-        # ARDC_SPACE is IPv4, which must not break IPv6 lookups
+        # Not covered space (ARDC is always included, but IPv4)
         ([], "2001:db8::/32", None),
     ],
 )
