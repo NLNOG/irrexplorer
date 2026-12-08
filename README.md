@@ -7,7 +7,7 @@ by deployment of filtering strategies such as "IRR Lockdown".
 
 The original project has several issues, and this IRR explorer v2 project
 is an improved reimplementation on top of [IRRd](https://github.com/irrdnet/irrd)
-for [Stichting NLNOG](https://nlnog.net/) by [DashCare BV](https://dashcare.nl/).
+for [Stichting NLNOG](https://nlnog.net/) by [Reliably Coded B.V.](https://reliablycoded.nl/).
 
 
 ## Data sources
@@ -80,10 +80,9 @@ You can optionally set:
 * `BGP_SOURCE`: the source of BGP origin information. Default:
   `https://bgp.tools/table.jsonl`.
 * `BGP_SOURCE_MINIMUM_HITS`: the minimum number of hits a `BGP_SOURCE`
-  record needs to be included. Default: 250.
+  record needs to be included. Default: 20.
 * `RIRSTATS_URL_ARIN`, `RIRSTATS_URL_AFRINIC`, etc. URL for the 
   RIR stats file for each RIR (supports basic and extended format).
-* `REGISTROBR_URL`: URL for the Registro.BR asn-blk file.
 * `BGP_IPV4_LENGTH_CUTOFF` / `BGP_IPV6_LENGTH_CUTOFF`: BGP prefixes
   of this length or longer are dropped when importing BGP origin data.
   Default: 29 and 124.
