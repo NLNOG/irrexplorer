@@ -63,6 +63,11 @@ MINIMUM_PREFIX_SIZE = {
     6: config("MINIMUM_PREFIX_SIZE_IPV6", cast=int, default=29),
 }
 
+ARDC_SPACE: List[Union[IPv4Network, IPv6Network]] = [
+    IPv4Network("44.0.0.0/9"),
+    IPv4Network("44.128.0.0/10"),
+]
+
 SPECIAL_USE_SPACE: List[Tuple[str, Union[IPv4Network, IPv6Network]]] = [
     ("RFC1122", IPv4Network("0.0.0.0/8")),
     ("RFC1918", IPv4Network("10.0.0.0/8")),

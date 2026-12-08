@@ -4,7 +4,7 @@ from typing import List
 from irrexplorer.api.interfaces import PrefixSummary
 from irrexplorer.api.messages import MessageType
 from irrexplorer.settings import SPECIAL_USE_SPACE
-from irrexplorer.state import RPKIStatus
+from irrexplorer.state import RIR, RPKIStatus
 
 
 def enrich_prefix_summaries_with_report(prefix_summaries: List[PrefixSummary]):
@@ -44,7 +44,8 @@ def enrich_prefix_summaries_with_report(prefix_summaries: List[PrefixSummary]):
             s.add_message(MessageType.RPKI_ORIGIN_MISMATCH)
         if any([r.rpki_status == RPKIStatus.invalid for r in s.irr_routes_all]):
             s.add_message(MessageType.RPKI_INVALID_ROUTE_OBJECTS)
-        elif s.irr_routes and all(
+        # ARDC space cannot get a ROA
+        elif s.irr_routes and s.rir != RIR.ARDC and all(
             [r.rpki_status == RPKIStatus.not_found for r in s.irr_routes_all]
         ):
             s.add_message(MessageType.NO_RPKI_ROA)

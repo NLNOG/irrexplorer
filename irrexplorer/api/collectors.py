@@ -3,7 +3,7 @@ import logging
 import time
 from collections import defaultdict
 from ipaddress import ip_network
-from typing import Coroutine, Dict, List, Optional
+from typing import Coroutine, Dict, List, Optional, Set
 
 from aggregate6 import aggregate
 from databases import Database
@@ -19,6 +19,7 @@ from irrexplorer.backends.bgp import BGPQuery
 from irrexplorer.backends.irrd import IRRDQuery
 from irrexplorer.backends.rirstats import RIRStatsQuery
 from irrexplorer.settings import (
+    ARDC_SPACE,
     MINIMUM_PREFIX_SIZE,
     SET_COUNT_LIMIT,
     SET_PATH_LIMIT,
@@ -160,15 +161,20 @@ class PrefixCollector:
         Find the responsible RIR/NIR for a prefix, from self.rirstats previously
         gathered by _collect(), and prefer NIR over RIR.
         """
-        relevant_rirstat = None
+        for ardc_prefix in ARDC_SPACE:
+            if ardc_prefix.overlaps(prefix):
+                # A less specific prefix is only partly ARDC space, and has no single RIR
+                return RIR.ARDC if prefix.prefixlen >= ardc_prefix.prefixlen else None
 
+        rirs: Set[Optional[RIR]] = set()
         for rirstat in self.rirstats:
             if rirstat.prefix.overlaps(prefix):
-                relevant_rirstat = rirstat
                 if rirstat.rir and rirstat.rir.name in NIR_NAMES:
-                    # Break early if this is a NIR, as those take priority
-                    break
-        return relevant_rirstat.rir if relevant_rirstat else None
+                    # Return early if this is a NIR, as those take priority
+                    return rirstat.rir
+                rirs.add(rirstat.rir)
+        # A prefix spanning entries from different RIRs has no single RIR
+        return rirs.pop() if len(rirs) == 1 else None
 
 
 async def collect_member_of(target: str, object_class: ObjectClass) -> MemberOf:

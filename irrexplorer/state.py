@@ -19,6 +19,8 @@ class RIR(enum.Enum):
     LACNIC = "LACNIC"
     APNIC = "APNIC"
     REGISTROBR = "Registro.BR"
+    # Only set from ARDC_SPACE in settings, never stored in the database
+    ARDC = "ARDC"
 
 
 class NIR(enum.Enum):
